@@ -364,8 +364,8 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)v.pau
   <p>Everything inside the SP-021 Rodoanel ring road, rebuilt at real size in 500 m tiles: every street, building, tree and lamp post in the data, and the Metrô at its real depth. Built by one developer and a crew of AI sessions.</p></div>
   <div class="scgrid" id="scgrid"></div>
   <div class="scfoot">
-    <div class="panel scmap"><div class="eyebrow" style="margin-bottom:10px">Drawn to scale</div><svg id="scsvg" viewBox="0 0 700 340" role="img" aria-label="The map of GTA V, the city of São Paulo and the Sem Destino map drawn to scale"></svg>
-      <p class="scnote">Areas to scale. GTA V: 75.84 km², the commonly cited figure. City of São Paulo: 1,522 km² and 11.45 million people (IBGE, 2022 census). The ring also takes in parts of the neighbouring cities.</p></div>
+    <div class="panel scmap"><div class="eyebrow" style="margin-bottom:10px">Drawn to scale</div><svg id="scsvg" viewBox="0 0 900 350" role="img" aria-label="Manhattan, GTA V, GTA VI, Just Cause 2 and the Sem Destino map drawn to scale"></svg>
+      <p class="scnote">Areas to scale. Manhattan: 58.69 km² of land (2020 US census). GTA V: 75.84 km², the commonly cited figure. GTA VI: Rockstar has given no figure, only that Leonida is about twice the size of GTA V, so it is drawn at twice. Just Cause 2: 400 square miles, as Avalanche states it.</p></div>
     <div class="panel"><div class="eyebrow" style="margin-bottom:10px">How far along</div>
       <div class="scbar"><i id="scdone"></i></div>
       <p class="scnote" id="scdone_t"></p>
@@ -381,12 +381,14 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)v.pau
 #scale .sc em{display:block;font:400 12px/1.45 var(--mono);color:var(--mute);margin-top:6px;font-style:normal}
 #scale .sc.hot b{color:var(--masp)}
 #scale .sc.long b{font-size:clamp(32px,3.6vw,46px)}
-#scale .scfoot{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+#scale .scfoot{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 #scale .scnote{font-size:13px;color:var(--mute);margin-top:10px}
+#scale .scmap{grid-column:1/-1}
+#scale .scmap svg{width:100%;max-height:420px;display:block}
 #scale .scbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px}
 #scale .scbar i{display:block;height:100%;width:0;background:var(--masp);min-width:3px}
 #scale svg text{font:600 13px var(--body);fill:var(--ink)}
-#scale svg .n{font:800 22px var(--display)}
+#scale svg .n{font:800 20px var(--display)}
 </style>
 <script>
 (async function(){
@@ -396,14 +398,14 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)v.pau
   const len=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s};
   let D,X=[]; try{D=await (await fetch("site_data.json")).json()}catch(e){return}
   try{X=await (await fetch("streets_ext.json?v="+((D.streets_ext||{}).v||""))).json()}catch(e){}
-  const R=D.rodo||{}, W=D.world_tot||{}, GTA=75.84, CITY=1522, CLOUD=7380, CORE=9;
+  const R=D.rodo||{}, W=D.world_tot||{}, GTA=75.84, GTA6=2*75.84, JC2=1035.99, MAN=58.69, CLOUD=7380, CORE=9;
   const ring=R.o?len(R.o.concat([R.o[0]]))/1000:0, km2=Math.floor(R.km2||0), tiles=R.inside||0;
   const S=(D.streets||[]).concat(Array.isArray(X)?X:[]), skm=S.reduce((a,s)=>a+len(s[3]),0)/1000, names=new Set(S.map(s=>s[0])).size;
   const rail=(D.lines||[]).reduce((a,l)=>a+len(l.xy),0)/1000;
   const P=lang==="pt", wt=W.tiles||0, nl=(D.lines||[]).length;
   const C=[
     [fmt(km2),"km²",P?"dentro do Rodoanel":"inside the ring road",P?`o contorno do SP-021, ${fmt(ring)} km de volta`:`the SP-021 outline, ${fmt(ring)} km around`,1],
-    [fmt(km2/GTA,0),"×",P?"o mapa de GTA V":"the map of GTA V",`GTA V: ${fmt(GTA,2)} km²`,1],
+    [fmt(km2/GTA,0),"×",P?"o mapa de GTA V":"the map of GTA V",P?`cerca de ${fmt(km2/GTA6,0)}× GTA VI, ${fmt(km2/JC2,1)}× Just Cause 2, ${fmt(km2/MAN,0)}× Manhattan`:`about ${fmt(km2/GTA6,0)}× GTA VI, ${fmt(km2/JC2,1)}× Just Cause 2, ${fmt(km2/MAN,0)}× Manhattan`,1],
     [fmt(tiles),"",P?"tiles de 500 m":"tiles of 500 m",P?`${fmt(CLOUD)} pastas de tiles na nuvem, contadas em 8 dez 2026`:`${fmt(CLOUD)} tile folders in the cloud bucket, counted 8 Dec 2026`],
     [fmt(skm),"km",P?"de ruas":"of streets",P?`${fmt(names)} nomes de rua`:`${fmt(names)} street names`],
     [fmt(W.buildings||0),"",P?"prédios contados até agora":"buildings counted so far",P?`nos primeiros ${fmt(wt)} tiles; os outros ${fmt(tiles-wt)} ainda não foram contados`:`in the first ${fmt(wt)} tiles; the other ${fmt(tiles-wt)} are not counted yet`],
@@ -414,11 +416,12 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)v.pau
   $("scgrid").innerHTML=C.map(c=>`<div class="sc${c[4]?" hot":""}${c[0].length>7?" long":""}"><b>${c[0]}<small>${c[1]}</small></b><span>${c[2]}</span><em>${c[3]}</em></div>`).join("");
   const pct=CORE/tiles*100; $("scdone").style.width=Math.max(pct,0.4)+"%";
   $("scdone_t").textContent=lang==="pt"?`Detalhe total até agora: os ${CORE} tiles em volta do MASP, 1 em cada ${fmt(tiles/CORE)} do mapa (${fmt(pct,2)} %).`:`At full detail so far: the ${CORE} tiles around MASP, 1 in every ${fmt(tiles/CORE)} of the map (${fmt(pct,2)} %).`;
-  // to scale: squares with area proportional to km²
-  const k=270/Math.sqrt(km2), sq=[["GTA V",GTA,"var(--mute)"],[lang==="pt"?"Cidade de São Paulo":"City of São Paulo",CITY,"var(--plate)"],["Sem Destino",km2,"var(--masp)"]];
-  let x=10, g="";
-  sq.forEach(([n,a,c])=>{const s=Math.sqrt(a)*k, y=325-s; g+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="2"/><text class="n" x="${x}" y="${y-24}">${fmt(a,a<100?2:0)} km²</text><text x="${x}" y="${y-6}">${n}</text>`; x+=s+(s<60?70:40)});
-  $("scsvg").innerHTML=g;
+  // to scale: squares with area proportional to km², smallest first; each column as wide as its square or its label
+  const k=280/Math.sqrt(km2), sq=[["Manhattan",MAN,"var(--mute)",""],["GTA V",GTA,"var(--mute)",""],["GTA VI",GTA6,"var(--warn)","~"],["Just Cause 2",JC2,"var(--plate)",""],["Sem Destino",km2,"var(--masp)",""]];
+  let x=8, g="";
+  sq.forEach(([n,a,c,pre])=>{const s=Math.sqrt(a)*k, y=335-s, lab=`${pre}${fmt(a,a<100?0:0)} km²`, lw=Math.max(lab.length*11.5,n.length*8.2);
+    g+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="2"/><text class="n" x="${x}" y="${y-24}">${lab}</text><text x="${x}" y="${y-7}">${n}</text>`; x+=Math.max(s,lw)+18});
+  $("scsvg").innerHTML=g; $("scsvg").setAttribute("viewBox",`0 0 ${Math.ceil(x)} 350`);
 })();
 </script>
 <section id="film"><div class="wrap">
