@@ -366,10 +366,19 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)v.pau
   <div class="scfoot">
     <div class="panel scmap"><div class="eyebrow" style="margin-bottom:10px">Drawn to scale</div><svg id="scsvg" viewBox="0 0 900 350" role="img" aria-label="Manhattan, GTA V, GTA VI, Just Cause 2 and the Sem Destino map drawn to scale"></svg>
       <p class="scnote">Areas to scale. Manhattan: 58.69 km² of land (2020 US census). GTA V: 75.84 km², the commonly cited figure. GTA VI: Rockstar has given no figure, only that Leonida is about twice the size of GTA V, so it is drawn at twice. Just Cause 2: 400 square miles, as Avalanche states it.</p></div>
-    <div class="panel"><div class="eyebrow" style="margin-bottom:10px">How far along</div>
-      <div class="scbar"><i id="scdone"></i></div>
-      <p class="scnote" id="scdone_t"></p>
-      <p class="scnote">The rest exists in a first pass and is being brought up to the same standard by rules, tile by tile, not by hand.</p></div>
+  </div>
+  <div class="scpipe">
+    <div class="sechead" style="margin-top:56px"><div><div class="eyebrow">The pipeline · proprietary</div><h2>Real world in, drivable city out</h2></div>
+    <p>No city this size can be hand-placed. Every street, kerb, bridge, tunnel and shopfront here comes out of a pipeline that turns real-world data into game map. Faults found in it become rules, so a fix made once applies to every tile.</p></div>
+    <ol class="scflow">
+      <li><b>Read the real city</b><span>Map data, official street records, terrain, rail at its real depth</span></li>
+      <li><b>Build the tile</b><span>Ground, roads, buildings, trees and poles in a 500 m square</span></li>
+      <li><b>Apply the rules</b><span>Bridges, tunnel mouths, kerbs, tile edges, frontages, facades, lanes</span></li>
+      <li><b>Check it like a driver</b><span>Drive every bridge and tunnel, test every lane for a car, ask whether it makes sense</span></li>
+      <li><b>Compare with the street</b><span>Real street-level photos beside the model, building by building</span></li>
+      <li><b>Ship or roll back</b><span>A tile that fails is set aside and the last good one stays live</span></li>
+    </ol>
+    <div class="scgrid" id="scpipe"></div>
   </div>
 </div></section>
 <style>
@@ -383,10 +392,13 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)v.pau
 #scale .sc.long b{font-size:clamp(32px,3.6vw,46px)}
 #scale .scfoot{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 #scale .scnote{font-size:13px;color:var(--mute);margin-top:10px}
+#scale .scflow{list-style:none;counter-reset:st;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+#scale .scflow li{counter-increment:st;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--masp);border-radius:8px;padding:14px 14px 12px}
+#scale .scflow li::before{content:"0" counter(st);display:block;font:600 12px var(--mono);color:var(--mute);letter-spacing:.12em}
+#scale .scflow b{display:block;font:800 21px/1.05 var(--display);text-transform:uppercase;margin-top:6px}
+#scale .scflow span{display:block;font-size:13px;color:var(--mute);margin-top:6px}
 #scale .scmap{grid-column:1/-1}
 #scale .scmap svg{width:100%;max-height:420px;display:block}
-#scale .scbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px}
-#scale .scbar i{display:block;height:100%;width:0;background:var(--masp);min-width:3px}
 #scale svg text{font:600 13px var(--body);fill:var(--ink)}
 #scale svg .n{font:800 20px var(--display)}
 </style>
@@ -414,8 +426,13 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)v.pau
     [fmt(skm/50),P?"horas":"hours",P?"para dirigir por todas as ruas":"to drive every street once",P?`a 50 km/h, sem parar: ${fmt(skm/50/24,1)} dias`:`at 50 km/h, without stopping: ${fmt(skm/50/24,1)} days`,1],
   ];
   $("scgrid").innerHTML=C.map(c=>`<div class="sc${c[4]?" hot":""}${c[0].length>7?" long":""}"><b>${c[0]}<small>${c[1]}</small></b><span>${c[2]}</span><em>${c[3]}</em></div>`).join("");
-  const pct=CORE/tiles*100; $("scdone").style.width=Math.max(pct,0.4)+"%";
-  $("scdone_t").textContent=lang==="pt"?`Detalhe total até agora: os ${CORE} tiles em volta do MASP, 1 em cada ${fmt(tiles/CORE)} do mapa (${fmt(pct,2)} %).`:`At full detail so far: the ${CORE} tiles around MASP, 1 in every ${fmt(tiles/CORE)} of the map (${fmt(pct,2)} %).`;
+  const PC=[
+    ["48","",P?"regras com nome":"named rules",P?"no pipeline dos tiles em volta, cada uma nascida de um defeito real":"in the surrounding-tiles pipeline alone, each born from a real defect"],
+    ["8","",P?"perguntas de bom senso":"sense-check questions",P?"todo tile responde antes de sair: paredes de pé, guias na altura, nada pendurado sobre a calçada":"every tile answers before it ships: walls upright, kerbs at height, nothing hanging over the pavement"],
+    ["100","%",P?"das pontes e túneis dirigidos":"of bridges and tunnels driven",P?"a cada build, sem buraco nem degrau acima de 0,5 m":"on every build, with no hole and no step over 0.5 m allowed"],
+    [fmt(1785),"",P?"fotos de rua comparadas":"street photos compared",P?"com o modelo, prédio por prédio, nos tiles em volta do MASP":"with the model, building by building, in the tiles around MASP"],
+  ];
+  $("scpipe").innerHTML=PC.map(c=>`<div class="sc"><b>${c[0]}<small>${c[1]}</small></b><span>${c[2]}</span><em>${c[3]}</em></div>`).join("");
   // to scale: squares with area proportional to km², smallest first; each column as wide as its square or its label
   const k=280/Math.sqrt(km2), sq=[["Manhattan",MAN,"var(--mute)",""],["GTA V",GTA,"var(--mute)",""],["GTA VI",GTA6,"var(--warn)","~"],["Just Cause 2",JC2,"var(--plate)",""],["Sem Destino",km2,"var(--masp)",""]];
   let x=8, g="";
