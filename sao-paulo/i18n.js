@@ -14,6 +14,7 @@
     [/^Hand-built landmark · in-game render(.*)$/,(m,r)=>`Marco feito à mão · render do jogo${r}`],
     [/^Four blocks built: ([\d,]+) tiles$/,(m,a)=>`Quatro blocos construídos: ${ptNum(a)} tiles`],
     [/^(\w+) blocks built: ([\d,]+) tiles$/,(m,w,a)=>`Blocos construídos: ${ptNum(a)} tiles`],
+    [/^of ([\d,]+) tiles inside the Rodoanel built$/,(m,a)=>`de ${ptNum(a)} tiles dentro do Rodoanel construídos`],
     [/^([\d,]+) tiles of 500 m$/,(m,a)=>`${ptNum(a)} tiles de 500 m`],[/^(\d+) blocks$/,(m,a)=>`${a} blocos`],[/^(\d+) rail lines$/,(m,a)=>`${a} linhas sobre trilhos`],
     [/^([\d,]+) named streets$/,(m,a)=>`${ptNum(a)} ruas com nome`],[/^street · (\d+) tiles?$/,(m,a)=>`rua · ${a} tiles`],[/^neighbourhood · (\d+) tiles?$/,(m,a)=>`bairro · ${a} tiles`],
   ];
